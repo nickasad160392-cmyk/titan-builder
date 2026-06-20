@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TITAN Builder — AI That Builds Apps</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0a0a;color:#fff;min-height:100vh}
+.container{max-width:900px;margin:0 auto;padding:40px 20px}
+h1{font-size:48px;font-weight:800;text-align:center;margin:40px 0 10px;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{text-align:center;color:#888;font-size:18px;margin-bottom:40px}
+.stats{display:flex;justify-content:center;gap:40px;margin:30px 0 50px}
+.stat{text-align:center}
+.stat-num{font-size:36px;font-weight:800;color:#667eea}
+.stat-label{color:#888;font-size:14px}
+label{display:block;color:#888;margin-bottom:8px;font-size:14px}
+textarea{width:100%;background:#1a1a1a;border:2px solid #333;border-radius:12px;padding:20px;font-size:16px;color:#fff;resize:vertical;min-height:120px;font-family:inherit;margin-bottom:20px}
+textarea:focus{outline:none;border-color:#667eea}
+select{width:100%;padding:12px;background:#1a1a1a;border:2px solid #333;border-radius:8px;color:#fff;font-size:14px;margin-bottom:20px}
+select:focus{outline:none;border-color:#667eea}
+button{display:block;width:100%;max-width:300px;margin:0 auto;padding:16px 32px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:8px;font-size:18px;font-weight:600;cursor:pointer}
+button:hover{opacity:.9}
+.result{display:none;margin-top:40px;background:#1a1a1a;border:2px solid #333;border-radius:12px;padding:20px}
+.result h2{margin-bottom:15px;color:#667eea}
+.preview{background:#0a0a0a;border-radius:8px;padding:15px;overflow-x:auto;font-family:'Courier New',monospace;font-size:12px;color:#e0e0e0;white-space:pre-wrap;word-break:break-all;max-height:400px;overflow-y:auto}
+iframe{width:100%;height:300px;border:1px solid #333;border-radius:8px;background:#fff;margin-top:15px}
+.download{display:inline-block;margin-top:15px;padding:10px 20px;background:#333;color:#fff;text-decoration:none;border-radius:6px;font-size:14px}
+.download:hover{background:#444}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>TITAN Builder</h1>
+<p class="sub">Describe your app in plain English. Get a working landing page instantly.</p>
+<div class="stats">
+<div class="stat"><div class="stat-num">⚡</div><div class="stat-label">Instant Build</div></div>
+<div class="stat"><div class="stat-num">🎨</div><div class="stat-label">4 Styles</div></div>
+<div class="stat"><div class="stat-num">🆓</div><div class="stat-label">100% Free</div></div>
+</div>
+<label for="input">What do you want to build?</label>
+<textarea id="input" placeholder="e.g. A landing page for my coffee shop called Brew Haven. We sell artisan coffee and pastries."></textarea>
+<label for="style">Style:</label>
+<select id="style">
+<option value="dark">Dark (default)</option>
+<option value="light">Light</option>
+<option value="warm">Warm (brown/amber)</option>
+<option value="cool">Cool (blue/cyan)</option>
+</select>
+<button onclick="build()">⚡ Build My App</button>
+<div class="result" id="result">
+<h2>✅ Your App is Ready!</h2>
+<p style="color:#888;margin-bottom:10px">Live Preview:</p>
+<iframe id="preview"></iframe>
+<p style="color:#888;margin:15px 0 8px">Source Code:</p>
+<div class="preview" id="code"></div>
+<a class="download" id="download" download="index.html">⬇ Download HTML</a>
+</div>
+</div>
+<script>
+const STYLES={dark:{bg:"#0a0a0a",fg:"#ffffff",fg2:"#aaaaaa",fg3:"#555555",a1:"#667eea",a2:"#764ba2",card:"#1a1a1a",border:"#333333"},light:{bg:"#ffffff",fg:"#111111",fg2:"#666666",fg3:"#999999",a1:"#667eea",a2:"#764ba2",card:"#f5f5f5",border:"#dddddd"},warm:{bg:"#1a1207",fg:"#fff5e6",fg2:"#ccaa77",fg3:"#886633",a1:"#f59e0b",a2:"#ef4444",card:"#2a1f0a",border:"#443300"},cool:{bg:"#071a2a",fg:"#e6f0ff",fg2:"#7799cc",fg3:"#334466",a1:"#06b6d4",a2:"#3b82f6",card:"#0a2030",border:"#113355"}};
+
+function extractName(desc){
+const skip=new Set(['a','an','the','my','our','i','we','for','with','and','or','to','of','in','on','at','is','it','that','this','build','create','make','landing','page','app','website','site','want','need']);
+const words=desc.split(/\s+/);
+for(const w of words){const c=w.replace(/[^a-zA-Z]/g,'');if(c.length>1&&c[0]===c[0].toUpperCase()&&c[0]!==c[0].toLowerCase())return c}
+for(const w of words){const c=w.replace(/[^a-zA-Z]/g,'').toLowerCase();if(c&&!skip.has(c)&&c.length>2)return c.charAt(0).toUpperCase()+c.slice(1)}
+return 'MyApp'
+}
+
+function generate(name,desc,style){
+const s=STYLES[style]||STYLES.dark;
+return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${name}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:${s.bg};color:${s.fg};min-height:100vh;display:flex;flex-direction:column}
+.container{max-width:900px;margin:0 auto;padding:60px 20px;text-align:center}
+h1{font-size:48px;font-weight:800;margin-bottom:20px;background:linear-gradient(135deg,${s.a1},${s.a2});-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+p{color:${s.fg2};font-size:18px;line-height:1.8;margin-bottom:30px}
+.btn{display:inline-block;padding:16px 36px;background:linear-gradient(135deg,${s.a1},${s.a2});color:#fff;text-decoration:none;border-radius:8px;font-size:16px;font-weight:600}
+.btn:hover{opacity:.9}
+.footer{margin-top:60px;color:${s.fg3};font-size:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>${name}</h1>
+<p>${desc}</p>
+<a href="#" class="btn">Get Started</a>
+<div class="footer">Built with TITAN Builder</div>
+</div>
+</body>
+</html>`}
+
+function build(){
+const input=document.getElementById('input').value.trim();
+if(!input){alert('Please describe what you want to build');return}
+const style=document.getElementById('style').value;
+const name=extractName(input);
+const html=generate(name,input,style);
+document.getElementById('code').textContent=html;
+document.getElementById('preview').srcdoc=html;
+document.getElementById('result').style.display='block';
+document.getElementById('result').scrollIntoView({behavior:'smooth'});
+const blob=new Blob([html],{type:'text/html'});
+document.getElementById('download').href=URL.createObjectURL(blob);
+}
+</script>
+</body>
+</html>
